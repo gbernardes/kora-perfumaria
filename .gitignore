@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.local
+.env
+server/prisma/dev.db
+server/prisma/dev.db-journal
+server/prisma/dev.db-wal
+server/prisma/dev.db-shm
+.DS_Store
+*.log
+
+# Pastas auxiliares que nao fazem parte do deploy
+autoclip/
+remotion-video/
+kora-perfumaria-para-site/
+kora-perfumaria-para-site.zip

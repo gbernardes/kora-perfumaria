@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 258 24% 4%;
+    --foreground: 40 25% 92%;
+    --card: 258 20% 7%;
+    --card-foreground: 40 25% 92%;
+    --popover: 258 22% 8%;
+    --popover-foreground: 40 25% 92%;
+    --primary: 43 62% 52%;
+    --primary-foreground: 258 35% 7%;
+    --secondary: 262 20% 13%;
+    --secondary-foreground: 40 20% 90%;
+    --muted: 260 16% 12%;
+    --muted-foreground: 40 9% 58%;
+    --accent: 268 28% 17%;
+    --accent-foreground: 43 55% 72%;
+    --destructive: 0 62% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 152 52% 36%;
+    --success-foreground: 150 60% 92%;
+    --warning: 35 80% 45%;
+    --warning-foreground: 40 90% 94%;
+    --border: 43 12% 16%;
+    --input: 260 14% 17%;
+    --ring: 43 62% 52%;
+    --radius: 0.85rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 55% 40% at 15% -10%, hsl(268 40% 20% / 0.28), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 95% 0%, hsl(43 60% 40% / 0.12), transparent 70%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3 {
+    @apply font-display tracking-wide;
+  }
+
+  /* Números "de imprensa" (lining) para valores monetários ficarem legíveis
+     na fonte serifada — evita o desenho antigo de 0 parecido com "o". */
+  .font-display {
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: 'lnum' 1, 'tnum' 1;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--primary-foreground));
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+    border: 2px solid hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(43 20% 28%);
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.75) sepia(0.4) saturate(3) hue-rotate(5deg);
+    cursor: pointer;
+  }
+
+  @media print {
+    body {
+      background: white;
+      color: black;
+    }
+    aside, header, nav, .no-print {
+      display: none !important;
+    }
+    main {
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: none !important;
+    }
+    .print-card {
+      border-color: #ddd !important;
+      background: white !important;
+      color: black !important;
+    }
+  }
+}
+
+@layer components {
+  .gold-text {
+    @apply bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent;
+  }
+
+  .hairline {
+    background: linear-gradient(90deg, transparent, hsl(43 60% 52% / 0.45), transparent);
+    height: 1px;
+  }
+
+  .glass-card {
+    @apply border border-border/70 bg-card/80 shadow-card backdrop-blur-sm;
+  }
+
+  .sell-stat {
+    @apply rounded-2xl border border-border/70 bg-card/70 p-4;
+  }
+}
+
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

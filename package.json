@@ -1,0 +1,19 @@
+{
+  "name": "kora-perfumaria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de controle de compra, venda e estoque de perfumes com fiado",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "setup": "npm run install:all && npm run db:deploy",
+    "dev": "concurrently -n api,web -c yellow,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "db:deploy": "npm --prefix server run db:push && npm --prefix server run db:seed",
+    "db:seed": "npm --prefix server run db:seed",
+    "db:reset": "npm --prefix server run db:reset"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,101 @@
+// Prisma schema — Kora Perfumaria
+// PostgreSQL (Neon, Supabase, Render ou outro). A DATABASE_URL vem do .env.
+// O mesmo schema serve para desenvolvimento e produção.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  perfil    String   @default("vendedor") // "gerente" | "vendedor"
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now())
+  vendas    Venda[]
+
+  @@index([perfil])
+}
+
+model Produto {
+  id            String   @id @default(cuid())
+  nome          String
+  marca         String
+  volumeMl      Int
+  genero        String // "masculino" | "feminino" | "unissex"
+  precoCusto    Float
+  precoVenda    Float
+  estoque       Int      @default(0)
+  estoqueMinimo Int      @default(3)
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now())
+  atualizadoEm  DateTime @updatedAt
+  vendas        Venda[]
+
+  @@index([nome])
+  @@index([ativo])
+}
+
+model Venda {
+  id             String   @id @default(cuid())
+  vendedorId     String
+  vendedor       Usuario  @relation(fields: [vendedorId], references: [id])
+  produtoId      String
+  produto        Produto  @relation(fields: [produtoId], references: [id])
+  quantidade     Int
+  formaPagamento String // "dinheiro" | "pix" | "cartao" | "fiado"
+  valorUnitario  Float // preço de venda no momento da venda (snapshot)
+  custoUnitario  Float // custo no momento da venda (snapshot, usado no lucro)
+  valorTotal     Float // total cobrado (com juros quando for fiado)
+  ehFiado        Boolean  @default(false)
+  dataVenda      DateTime @default(now())
+  fiado          Fiado?
+
+  @@index([vendedorId])
+  @@index([produtoId])
+  @@index([dataVenda])
+}
+
+model Fiado {
+  id              String   @id @default(cuid())
+  vendaId         String   @unique
+  venda           Venda    @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  clienteNome     String
+  clienteTelefone String
+  numParcelas     Int
+  taxaJuros       Float // percentual aplicado (ex.: 15 = 15%)
+  valorOriginal   Float // valor da venda sem juros
+  valorComJuros   Float // valor total a receber (original + juros)
+  criadoEm        DateTime @default(now())
+  parcelas        ParcelaFiado[]
+
+  @@index([clienteNome])
+  @@index([criadoEm])
+}
+
+model ParcelaFiado {
+  id             String    @id @default(cuid())
+  fiadoId        String
+  fiado          Fiado     @relation(fields: [fiadoId], references: [id], onDelete: Cascade)
+  numero         Int
+  valor          Float
+  dataVencimento DateTime
+  pago           Boolean   @default(false)
+  dataPagamento  DateTime?
+
+  @@unique([fiadoId, numero])
+  @@index([dataVencimento])
+  @@index([pago])
+}
+
+model Configuracao {
+  chave String @id
+  valor String
+}

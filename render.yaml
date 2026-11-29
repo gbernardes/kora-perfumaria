@@ -1,0 +1,21 @@
+# Render Blueprint — Kora Perfumaria
+# Hospedagem gratuita: este arquivo cria o serviço automaticamente no Render.
+# O banco fica no Neon (PostgreSQL gratuito e permanente). Veja DEPLOY.md.
+
+services:
+  - type: web
+    name: kora-perfumaria
+    runtime: node
+    plan: free
+    # Build: instala dependências, compila API + frontend e cria o banco/seed.
+    buildCommand: npm run install:all && npm run build && npm run db:deploy
+    startCommand: npm start
+    envVars:
+      # Cole a connection string do Neon aqui (pedida na criação do Blueprint).
+      - key: DATABASE_URL
+        sync: false
+      # Gerado automaticamente pelo Render — não compartilhe.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
