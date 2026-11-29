@@ -5,6 +5,8 @@ Sistema web completo para uma perfumaria controlar **estoque, vendas, fiados e e
 Interface escura com detalhes em dourado e violeta, valores em **Real (R$)** e datas no padrão brasileiro. Layout responsivo (mesa e celular).
 
 > **Quero colocar no ar de graça?** Siga o [DEPLOY.md](DEPLOY.md): Render + Neon, sem cartão de crédito. O projeto já vem com `render.yaml` para publicação automática.
+>
+> **Vai enviar seu estoque?** Preencha o `MODELO_ESTOQUE.csv` e veja o [COMO_ENVIAR_ESTOQUE.md](COMO_ENVIAR_ESTOQUE.md).
 
 ---
 
