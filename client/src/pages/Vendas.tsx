@@ -178,7 +178,7 @@ export function Vendas() {
             <StatCard
               rotulo="Lucro bruto no período"
               valor={formatBRL(totais.lucro)}
-              detalhe="Sem juros de fiado"
+              detalhe=" Lucro sobre os produtos vendidos"
               icone={Wallet}
               tom="green"
               carregando={carregando}

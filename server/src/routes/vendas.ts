@@ -11,11 +11,7 @@ import {
 import { autenticar } from '../middleware/auth'
 import { dataISOValida, fimDoDia, hojeISO, inicioDoDia, resolverPeriodo } from '../lib/datas'
 import { vendaPublica } from '../lib/serializers'
-import {
-  calcularFiado,
-  obterFaixasJuros,
-  resumoFiado,
-} from '../services/fiado'
+import { calcularParcelas, resumoFiado } from '../services/fiado'
 
 const router = Router()
 router.use(autenticar)
@@ -32,11 +28,11 @@ const dadosFiadoSchema = z.object({
     .trim()
     .min(2, 'Informe o nome do cliente.')
     .max(120),
-  clienteTelefone: z
-    .string()
-    .trim()
-    .min(8, 'Informe um telefone com DDD.')
-    .max(20),
+  // Telefone não é mais obrigatório: o campo foi removido do formulário.
+  valorFiado: z.coerce
+    .number()
+    .positive('Informe um valor maior que zero.')
+    .optional(),
   numParcelas: z.coerce
     .number()
     .int()
@@ -73,8 +69,8 @@ const vendaSchema = z
  *   histórico e o cálculo de lucro mesmo se o produto mudar depois.
  * - Estoque é validado e decrementado DENTRO de uma transação: duas vendas
  *   simultâneas não conseguem vender a mesma última unidade.
- * - Venda fiado: calcula juros pela faixa de parcelas e cria as parcelas
- *   com vencimentos mensais. O valorTotal da venda já inclui os juros.
+ * - Venda fiado: usa o valor combinado enviado pelo usuário (sem juros) e cria
+ *   as parcelas com vencimentos mensais. O valorTotal da venda é esse valor.
  */
 router.post(
   '/',
@@ -82,7 +78,6 @@ router.post(
     const dados = validar(vendaSchema, req.body)
     const vendedorId = req.usuario!.id
     const ehFiado = dados.formaPagamento === 'fiado'
-    const faixas = ehFiado ? await obterFaixasJuros() : []
 
     const venda = await prisma.$transaction(async (tx) => {
       const produto = await tx.produto.findUnique({
@@ -100,14 +95,17 @@ router.post(
 
       const valorOriginal = arredondar(produto.precoVenda * dados.quantidade)
 
-      // Regra de juros: calculada no servidor, nunca confiando no valor do cliente.
+      // Valor combinado no fiado: o usuário pode aumentar o preço.
+      const valorFinal =
+        ehFiado && dados.fiado?.valorFiado !== undefined
+          ? arredondar(dados.fiado.valorFiado)
+          : valorOriginal
       const simulacao =
         ehFiado && dados.fiado
-          ? calcularFiado(
-              valorOriginal,
+          ? calcularParcelas(
+              valorFinal,
               dados.fiado.numParcelas,
               dados.fiado.primeiraParcela,
-              faixas,
             )
           : null
 
@@ -125,18 +123,18 @@ router.post(
           formaPagamento: dados.formaPagamento,
           valorUnitario: produto.precoVenda,
           custoUnitario: produto.precoCusto,
-          valorTotal: simulacao?.valorComJuros ?? valorOriginal,
+          valorTotal: simulacao?.valorTotal ?? valorOriginal,
           ehFiado,
           ...(simulacao && dados.fiado
             ? {
                 fiado: {
                   create: {
                     clienteNome: dados.fiado.clienteNome,
-                    clienteTelefone: dados.fiado.clienteTelefone,
+                    clienteTelefone: '',
                     numParcelas: dados.fiado.numParcelas,
-                    taxaJuros: simulacao.taxaJuros,
-                    valorOriginal: simulacao.valorOriginal,
-                    valorComJuros: simulacao.valorComJuros,
+                    taxaJuros: 0,
+                    valorOriginal,
+                    valorComJuros: valorFinal,
                     parcelas: {
                       create: simulacao.parcelas.map((parcela) => ({
                         numero: parcela.numero,

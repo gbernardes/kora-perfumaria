@@ -100,7 +100,7 @@ usuários e os perfumes de demonstração criados automaticamente.
 3. Vá em **Produtos** e cadastre seus perfumes reais (preço que pagou, preço de venda,
    estoque). Delete os produtos de demonstração.
 4. Vá em **Equipe** e crie o login dos seus vendedores.
-5. Ajuste as **Configurações** (juros do fiado e estoque mínimo) se quiser.
+5. Ajuste as **Configurações** (estoque mínimo) se quiser. O fiado não tem juros: você informa o valor combinado na venda.
 
 Sempre que você der `git push`, o Render publica de novo e roda o seed, mas **ele não
 apaga seus dados nem reseta senhas** — o seed só cria o que não existe.

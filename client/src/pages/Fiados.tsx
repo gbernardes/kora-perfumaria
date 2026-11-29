@@ -7,7 +7,6 @@ import {
   ChevronDown,
   Download,
   HandCoins,
-  Phone,
   PlusCircle,
   RotateCcw,
   Search,
@@ -22,11 +21,9 @@ import {
   formatBRL,
   formatarData,
   formatarDataHora,
-  formatarPercentual,
   rotuloStatus,
 } from '../lib/utils'
 import { EmptyState, PageHeader, StatCard, StatusFiadoBadge } from '../components/common'
-import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { Input } from '../components/ui/input'
@@ -240,7 +237,7 @@ export function Fiados() {
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar cliente ou telefone..."
+                placeholder="Buscar cliente..."
                 className="h-9 pl-8 text-xs"
               />
             </div>
@@ -315,20 +312,8 @@ export function Fiados() {
                         {fiado.clienteNome}
                       </p>
                       <StatusFiadoBadge status={fiado.status} />
-                      {fiado.taxaJuros > 0 && (
-                        <Badge variant="outline">
-                          juros {formatarPercentual(fiado.taxaJuros)}
-                        </Badge>
-                      )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                      <a
-                        href={`tel:${fiado.clienteTelefone.replace(/\D/g, '')}`}
-                        className="inline-flex items-center gap-1 text-primary/90 hover:underline"
-                      >
-                        <Phone className="h-3 w-3" />
-                        {fiado.clienteTelefone}
-                      </a>
                       <span>
                         {fiado.produtoNome} · {fiado.quantidade}x
                       </span>
@@ -348,7 +333,7 @@ export function Fiados() {
                   <div className="flex shrink-0 items-start gap-5 text-right">
                     <div>
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        Total com juros
+                        Total do fiado
                       </p>
                       <p className="font-display text-xl font-semibold">
                         {formatBRL(fiado.valorComJuros)}
@@ -418,8 +403,10 @@ export function Fiados() {
                         Valor original: {formatBRL(fiado.valorOriginal)}
                       </span>
                       <span>
-                        Juros:{' '}
-                        {formatBRL(fiado.valorComJuros - fiado.valorOriginal)}
+                        Aumento:{' '}
+                        {formatBRL(
+                          Math.max(0, fiado.valorComJuros - fiado.valorOriginal),
+                        )}
                       </span>
                       <span>Pago: {formatBRL(fiado.totalPago)}</span>
                     </div>

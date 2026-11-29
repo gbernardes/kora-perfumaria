@@ -119,7 +119,7 @@ export function Login() {
             <div className="mt-9 grid gap-3 sm:grid-cols-2">
               {[
                 { icone: Package, texto: 'Estoque sob controle' },
-                { icone: HandCoins, texto: 'Fiados com juros' },
+                { icone: HandCoins, texto: 'Fiados sem juros' },
                 { icone: TrendingUp, texto: 'Dashboard gerencial' },
                 { icone: ShieldCheck, texto: 'Acesso por perfil' },
               ].map((item) => (

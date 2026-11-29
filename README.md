@@ -18,10 +18,10 @@ Interface escura com detalhes em dourado e violeta, valores em **Real (R$)** e d
 | **Perfis** | Gerente vê tudo; vendedor vê apenas as próprias vendas e fiados |
 | **Produtos** | Cadastro, edição, exclusão segura, reposição/ajuste de estoque, estoque mínimo por produto |
 | **Vendas** | Produto, quantidade, dinheiro / PIX / cartão / fiado, baixa automática de estoque, histórico com filtros |
-| **Fiados** | Cliente + telefone, parcelas, juros por faixa, vencimentos mensais, baixa de parcelas, atrasos |
-| **Dashboard** | Faturamento, lucro, juros, fiados a receber, ranking de vendedores e produtos, estoque baixo, gráficos |
+| **Fiados** | Nome do cliente, valor combinado (sem juros), parcelas mensais, baixa de parcelas e atrasos |
+| **Dashboard** | Faturamento, lucro, fiados a receber, ranking de vendedores e produtos, estoque baixo, gráficos |
 | **Relatórios** | CSV de vendas, fiados por cliente e estoque; tabelas na tela; impressão |
-| **Configurações** | Faixas de juros do fiado e estoque mínimo padrão |
+| **Configurações** | Estoque mínimo padrão (fiados não usam juros) |
 | **Equipe** | Criar/editar usuários, redefinir senha, ativar/desativar acesso |
 
 ---
@@ -123,7 +123,7 @@ Para publicar de graça (Render + Neon), veja o passo a passo em **[DEPLOY.md](D
 
 A tela de login tem botões **Gerente** e **Vendedor** que preenchem as credenciais.
 
-O seed também cria 6 perfumes de exemplo e as faixas de juros padrão (10% / 15% / 20%).
+O seed também cria 6 perfumes de exemplo. O telefone do cliente não é obrigatório e o valor do fiado é informado na venda.
 
 Para recriar o banco do zero (apaga os dados):
 
@@ -147,20 +147,15 @@ npm run db:reset
 
 As regras completas estão comentadas em `server/src/services/fiado.ts`.
 
-1. **Juros por faixa de parcelas**, configuráveis em *Configurações*. Padrão:
-   - 1 a 2 parcelas → **10%**
-   - 3 a 4 parcelas → **15%**
-   - 5 ou mais → **20%**
-2. `valorComJuros = valorOriginal × (1 + taxa/100)`.
-3. As parcelas são iguais; a **última absorve a diferença de centavos** para fechar exatamente o total.
+1. **Sem juros**: o valor do fiado é informado na hora da venda e pode ser maior que o preço de tabela.
+2. **Telefone não é obrigatório**; somente o nome do cliente é exigido.
+3. As parcelas são iguais; a **última absorve a diferença de centavos** para fechar exatamente o valor combinado.
 4. Vencimentos são **mensais** a partir da primeira parcela. Ex.: 10/03 → 10/04 → 10/05. Dias que não existem no mês são ajustados para o último dia (31/01 → 28/02).
-5. A taxa é **congelada no momento da venda**: mudar as configurações não altera fiados antigos.
-6. O **status nunca é gravado** no banco; é calculado pelas parcelas:
+5. O **status nunca é gravado** no banco; é calculado pelas parcelas:
    - todas pagas → **pago**
    - alguma vencida e não paga → **atrasado**
    - caso contrário → **pendente**
-7. A parcela vence no **fim do dia** do vencimento (só conta como atrasada no dia seguinte).
-8. Os **juros não entram no lucro bruto** dos produtos; aparecem separados como receita financeira no dashboard.
+6. A parcela vence no **fim do dia** do vencimento (só conta como atrasada no dia seguinte).
 
 ### Estoque
 
@@ -176,7 +171,7 @@ As regras completas estão comentadas em `server/src/services/fiado.ts`.
 
 - Cada venda guarda **snapshot** de `valorUnitario` e `custoUnitario`, então mudanças futuras de preço não reescrevem o passado.
 - O lucro é calculado por venda: `(valorUnitario − custoUnitario) × quantidade`.
-- O faturamento considera o valor efetivamente cobrado (com juros, no caso de fiado).
+- O faturamento considera o valor efetivamente cobrado (o valor combinado, no caso de fiado).
 
 ---
 

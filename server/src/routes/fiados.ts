@@ -6,7 +6,7 @@ import { arredondar, asyncHandler, HttpError, validar } from '../lib/http'
 import { autenticar } from '../middleware/auth'
 import { dataISOValida } from '../lib/datas'
 import { fiadoPublico } from '../lib/serializers'
-import { calcularFiado, obterFaixasJuros } from '../services/fiado'
+import { calcularParcelas } from '../services/fiado'
 
 const router = Router()
 router.use(autenticar)
@@ -22,9 +22,9 @@ const includeFiado = {
 } satisfies Prisma.FiadoInclude
 
 const simularSchema = z.object({
-  valorOriginal: z.coerce
+  valorFinal: z.coerce
     .number()
-    .positive('O valor da venda deve ser maior que zero.'),
+    .positive('O valor do fiado deve ser maior que zero.'),
   numParcelas: z.coerce
     .number()
     .int()
@@ -37,20 +37,18 @@ const simularSchema = z.object({
 
 /**
  * POST /api/fiados/simular
- * Prévia usada na tela de venda: mostra a taxa da faixa, o total com juros e
- * cada vencimento antes de confirmar. O cálculo é idêntico ao da gravação.
+ * Prévia usada na tela de venda: divide o valor combinado em parcelas iguais
+ * e mostra os vencimentos antes de confirmar. Sem juros.
  */
 router.post(
   '/simular',
   asyncHandler(async (req, res) => {
     const dados = validar(simularSchema, req.body)
-    const faixas = await obterFaixasJuros()
     res.json(
-      calcularFiado(
-        arredondar(dados.valorOriginal),
+      calcularParcelas(
+        arredondar(dados.valorFinal),
         dados.numParcelas,
         dados.primeiraParcela,
-        faixas,
       ),
     )
   }),
@@ -76,10 +74,7 @@ router.get(
 
     const busca = String(req.query.busca ?? '').trim()
     if (busca) {
-      where.OR = [
-        { clienteNome: { contains: busca } },
-        { clienteTelefone: { contains: busca } },
-      ]
+      where.OR = [{ clienteNome: { contains: busca } }]
     }
 
     const statusFiltro = String(req.query.status ?? 'todos')

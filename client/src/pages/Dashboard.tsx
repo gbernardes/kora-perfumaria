@@ -183,7 +183,7 @@ export function Dashboard() {
             <StatCard
               rotulo="Lucro bruto"
               valor={formatBRL(totais?.lucro ?? 0)}
-              detalhe={`Margem de ${formatarPercentual(margem)} (sem juros)`}
+              detalhe={`Margem de ${formatarPercentual(margem)} (produtos)`}
               icone={Wallet}
               tom="green"
             />
@@ -197,13 +197,6 @@ export function Dashboard() {
               }
               icone={HandCoins}
               tom={totais?.aReceber.atrasado ? 'red' : 'gold'}
-            />
-            <StatCard
-              rotulo="Juros em fiados"
-              valor={formatBRL(totais?.jurosFiados ?? 0)}
-              detalhe="Receita financeira no período"
-              icone={Percent}
-              tom="purple"
             />
             <StatCard
               rotulo="Fiados recebidos"

@@ -9,7 +9,6 @@ import {
   HandCoins,
   Minus,
   Package,
-  Phone,
   Plus,
   PlusCircle,
   QrCode,
@@ -67,7 +66,7 @@ export function NovaVenda() {
   const [forma, setForma] = useState<FormaPagamento>('pix')
 
   const [clienteNome, setClienteNome] = useState('')
-  const [clienteTelefone, setClienteTelefone] = useState('')
+  const [valorFiado, setValorFiado] = useState('')
   const [numParcelas, setNumParcelas] = useState('3')
   const [primeiraParcela, setPrimeiraParcela] = useState(hojeISO())
   const [simulacao, setSimulacao] = useState<SimulacaoFiado | null>(null)
@@ -110,15 +109,22 @@ export function NovaVenda() {
   const qtdValida = Number.isInteger(qtd) && qtd > 0
   const parcelas = Math.floor(Number(numParcelas))
   const subtotal = produto && qtdValida ? produto.precoVenda * qtd : 0
+  const valorFiadoNumero = Number(valorFiado.replace(',', '.'))
+  const valorFiadoValido = Number.isFinite(valorFiadoNumero) && valorFiadoNumero > 0
 
-  // Prévia dos juros sempre que os dados do fiado mudam (com debounce).
+  // Ao escolher fiado (ou trocar produto/quantidade), sugere o valor da venda.
+  useEffect(() => {
+    if (forma === 'fiado' && subtotal > 0) setValorFiado(String(subtotal))
+  }, [forma, produtoId, quantidade])
+
+  // Prévia das parcelas sempre que os dados do fiado mudam (com debounce).
   useEffect(() => {
     if (
       forma !== 'fiado' ||
-      !produto ||
       !qtdValida ||
       !primeiraParcela ||
-      parcelas < 1
+      parcelas < 1 ||
+      !valorFiadoValido
     ) {
       setSimulacao(null)
       return
@@ -129,7 +135,7 @@ export function NovaVenda() {
       setSimulando(true)
       try {
         const dados = await api.post<SimulacaoFiado>('/fiados/simular', {
-          valorOriginal: produto.precoVenda * qtd,
+          valorFinal: valorFiadoNumero,
           numParcelas: parcelas,
           primeiraParcela,
         })
@@ -145,15 +151,17 @@ export function NovaVenda() {
       cancelado = true
       window.clearTimeout(timer)
     }
-  }, [forma, produto, qtdValida, qtd, parcelas, primeiraParcela])
+  }, [forma, qtdValida, parcelas, primeiraParcela, valorFiado])
 
   const total =
-    forma === 'fiado' ? (simulacao?.valorComJuros ?? subtotal) : subtotal
+    forma === 'fiado'
+      ? simulacao?.valorTotal ?? (valorFiadoValido ? valorFiadoNumero : subtotal)
+      : subtotal
   const estoqueRestante = produto && qtdValida ? produto.estoque - qtd : 0
 
   const limparFiado = () => {
     setClienteNome('')
-    setClienteTelefone('')
+    setValorFiado('')
     setNumParcelas('3')
     setPrimeiraParcela(hojeISO())
     setSimulacao(null)
@@ -181,8 +189,8 @@ export function NovaVenda() {
         setErro('Informe o nome do cliente do fiado.')
         return
       }
-      if (clienteTelefone.replace(/\D/g, '').length < 8) {
-        setErro('Informe um telefone válido com DDD.')
+      if (!valorFiadoValido) {
+        setErro('Informe o valor do fiado (maior que zero).')
         return
       }
       if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 24) {
@@ -208,7 +216,7 @@ export function NovaVenda() {
           ? {
               fiado: {
                 clienteNome: clienteNome.trim(),
-                clienteTelefone: clienteTelefone.trim(),
+                valorFiado: valorFiadoNumero,
                 numParcelas: parcelas,
                 primeiraParcela,
               },
@@ -494,20 +502,23 @@ export function NovaVenda() {
                         />
                       </div>
                     </div>
-                    <div className="space-y-1.5">
-                      <Label htmlFor="cliente-telefone">Telefone</Label>
-                      <div className="relative">
-                        <Phone className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                          id="cliente-telefone"
-                          type="tel"
-                          value={clienteTelefone}
-                          onChange={(e) => setClienteTelefone(e.target.value)}
-                          placeholder="(11) 99999-9999"
-                          className="pl-8"
-                          autoComplete="tel"
-                        />
-                      </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="valor-fiado">
+                        Valor do fiado (preço combinado)
+                      </Label>
+                      <Input
+                        id="valor-fiado"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={valorFiado}
+                        onChange={(e) => setValorFiado(e.target.value)}
+                        inputMode="decimal"
+                      />
+                      <p className="text-[10px] leading-relaxed text-muted-foreground">
+                        Você pode aumentar o valor da venda. Não aplicamos juros
+                        automaticamente — as parcelas dividem o valor informado.
+                      </p>
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="parcelas">Número de parcelas</Label>
@@ -555,7 +566,7 @@ export function NovaVenda() {
                     </div>
                   </div>
 
-                  {/* Prévia do cálculo */}
+                  {/* Prévia das parcelas */}
                   <div className="mt-4 rounded-lg border border-border/60 bg-background/40 p-3">
                     {simulando ? (
                       <div className="space-y-2">
@@ -565,22 +576,14 @@ export function NovaVenda() {
                     ) : simulacao ? (
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Badge variant="warning">
-                            Juros de {formatarPercentual(simulacao.taxaJuros)}
-                          </Badge>
                           <p className="text-xs text-muted-foreground">
                             {parcelas}x de{' '}
                             <span className="font-medium text-foreground">
                               {formatBRL(simulacao.valorParcela)}
                             </span>
                           </p>
-                        </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-muted-foreground">
-                            Total com juros
-                          </span>
                           <span className="font-medium text-amber-200">
-                            {formatBRL(simulacao.valorComJuros)}
+                            Total: {formatBRL(simulacao.valorTotal)}
                           </span>
                         </div>
                         <div className="max-h-32 space-y-1 overflow-y-auto border-t border-border/50 pt-2">
@@ -599,15 +602,15 @@ export function NovaVenda() {
                       </div>
                     ) : (
                       <p className="text-[11px] text-muted-foreground">
-                        Preencha os dados para ver a taxa e as parcelas.
+                        Preencha o valor e as parcelas para ver o plano.
                       </p>
                     )}
                   </div>
 
                   <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-                    O acréscimo é aplicado automaticamente conforme a faixa de
-                    parcelas configurada pelo gerente. Fiados vencidos aparecem
-                    em destaque na tela de Fiados.
+                    O valor informado é dividido em parcelas iguais, com o
+                    ajuste dos centavos na última. Fiados vencidos aparecem em
+                    destaque na tela de Fiados.
                   </p>
                 </div>
               )}
@@ -649,14 +652,8 @@ export function NovaVenda() {
                   <>
                     <div className="hairline" />
                     <div className="flex justify-between text-sm text-amber-200">
-                      <span>Acréscimo ({simulacao ? formatarPercentual(simulacao.taxaJuros) : '...'})</span>
-                      <span>
-                        {simulacao
-                          ? formatBRL(
-                              simulacao.valorComJuros - simulacao.valorOriginal,
-                            )
-                          : '—'}
-                      </span>
+                      <span>Aumento no fiado</span>
+                      <span>{formatBRL(Math.max(0, total - subtotal))}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Parcelas</span>

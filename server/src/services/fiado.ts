@@ -173,6 +173,42 @@ export function calcularFiado(
   }
 }
 
+/**
+ * Parcelas de um fiado SEM juros. O valor total é o combinado no momento da
+ * venda (o gerente/vendedor pode aumentar o preço no fiado).
+ */
+export interface ParcelasFiado {
+  valorTotal: number
+  valorParcela: number
+  parcelas: ParcelaCalculada[]
+}
+
+export function calcularParcelas(
+  valorTotal: number,
+  numParcelas: number,
+  primeiraParcela: string,
+): ParcelasFiado {
+  const total = arredondar(valorTotal)
+  const base = Math.floor((total / numParcelas) * 100) / 100
+  const parcelas: ParcelaCalculada[] = []
+  let acumulado = 0
+  for (let i = 0; i < numParcelas; i++) {
+    const ultima = i === numParcelas - 1
+    const valor = ultima ? arredondar(total - acumulado) : base
+    acumulado = arredondar(acumulado + valor)
+    parcelas.push({
+      numero: i + 1,
+      valor,
+      dataVencimento: adicionarMeses(primeiraParcela, i),
+    })
+  }
+  return {
+    valorTotal: total,
+    valorParcela: parcelas[0]?.valor ?? 0,
+    parcelas,
+  }
+}
+
 export interface ParcelaResumo {
   valor: number
   pago: boolean

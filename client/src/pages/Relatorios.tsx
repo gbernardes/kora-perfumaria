@@ -43,7 +43,6 @@ import { useToast } from '../components/ui/toast'
 interface ClienteFiado {
   chave: string
   nome: string
-  telefone: string
   quantidade: number
   valorOriginal: number
   valorTotal: number
@@ -105,11 +104,10 @@ export function Relatorios() {
   const clientes = useMemo<ClienteFiado[]>(() => {
     const mapa = new Map<string, ClienteFiado>()
     for (const fiado of fiados) {
-      const chave = `${fiado.clienteNome.toLowerCase().trim()}|${fiado.clienteTelefone.replace(/\D/g, '')}`
+      const chave = fiado.clienteNome.toLowerCase().trim()
       const atual = mapa.get(chave) ?? {
         chave,
         nome: fiado.clienteNome,
-        telefone: fiado.clienteTelefone,
         quantidade: 0,
         valorOriginal: 0,
         valorTotal: 0,
@@ -131,11 +129,7 @@ export function Relatorios() {
   const clientesFiltrados = useMemo(() => {
     const termo = buscaCliente.trim().toLowerCase()
     if (!termo) return clientes
-    return clientes.filter(
-      (c) =>
-        c.nome.toLowerCase().includes(termo) ||
-        c.telefone.replace(/\D/g, '').includes(termo.replace(/\D/g, '')),
-    )
+    return clientes.filter((c) => c.nome.toLowerCase().includes(termo))
   }, [clientes, buscaCliente])
 
   const totalSaldo = clientes.reduce((soma, c) => soma + c.saldo, 0)
@@ -203,7 +197,7 @@ export function Relatorios() {
             </div>
             <CardTitle className="pt-2">Relatório de fiados</CardTitle>
             <CardDescription>
-              Fiados por cliente, com juros, parcelas, valores pagos e saldo.
+              Fiados por cliente, com valor combinado, parcelas, pagos e saldo.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -276,7 +270,7 @@ export function Relatorios() {
                     <CardTitle>Fiados por cliente</CardTitle>
                   </div>
                   <CardDescription>
-                    Agrupado por nome e telefone. Ordenado pelo maior saldo.
+                    Agrupado por nome do cliente. Ordenado pelo maior saldo.
                   </CardDescription>
                 </div>
                 <div className="relative w-full sm:w-64">
@@ -304,7 +298,7 @@ export function Relatorios() {
                       <TableHead>Cliente</TableHead>
                       <TableHead className="text-center">Fiados</TableHead>
                       <TableHead className="text-right">Valor original</TableHead>
-                      <TableHead className="text-right">Com juros</TableHead>
+                      <TableHead className="text-right">Combinado</TableHead>
                       <TableHead className="text-right">Pago</TableHead>
                       <TableHead className="text-right">Saldo</TableHead>
                       <TableHead>Status</TableHead>
@@ -315,9 +309,6 @@ export function Relatorios() {
                       <TableRow key={cliente.chave}>
                         <TableCell>
                           <p className="font-medium">{cliente.nome}</p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {cliente.telefone}
-                          </p>
                         </TableCell>
                         <TableCell className="text-center">
                           {cliente.quantidade}

@@ -119,10 +119,7 @@ router.get(
     const statusFiltro = String(req.query.status ?? 'todos')
     const busca = String(req.query.busca ?? '').trim()
     if (busca) {
-      where.OR = [
-        { clienteNome: { contains: busca } },
-        { clienteTelefone: { contains: busca } },
-      ]
+      where.OR = [{ clienteNome: { contains: busca } }]
     }
 
     const fiados = await prisma.fiado.findMany({
@@ -147,14 +144,12 @@ router.get(
       `fiados-${hojeISO()}.csv`,
       [
         'Cliente',
-        'Telefone',
         'Vendedor',
         'Produto',
         'Data da venda',
         'Parcelas',
-        'Taxa de juros (%)',
         'Valor original',
-        'Valor com juros',
+        'Valor combinado',
         'Total pago',
         'Saldo devedor',
         'Status',
@@ -163,12 +158,10 @@ router.get(
       ],
       lista.map((f) => [
         f.clienteNome,
-        f.clienteTelefone,
         f.vendedorNome,
         f.produtoNome,
         dataCsv(f.dataVenda),
         f.numParcelas,
-        moedaCsv(f.taxaJuros),
         moedaCsv(f.valorOriginal),
         moedaCsv(f.valorComJuros),
         moedaCsv(f.totalPago),

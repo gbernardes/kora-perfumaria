@@ -132,9 +132,7 @@ export interface ParcelaSimulada {
 }
 
 export interface SimulacaoFiado {
-  taxaJuros: number
-  valorOriginal: number
-  valorComJuros: number
+  valorTotal: number
   valorParcela: number
   parcelas: ParcelaSimulada[]
 }
