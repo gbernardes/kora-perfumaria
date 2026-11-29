@@ -2,6 +2,13 @@
 
 Guia rápido para hospedar a **Kora Perfumaria** sem pagar e sem cartão de crédito.
 
+## Já está publicado
+
+- **Site:** https://kora-perfumaria.onrender.com
+- **Repositório:** https://github.com/gbernardes/kora-perfumaria
+- **Banco:** Neon, projeto `billowing-snow-13842672` (região `aws-us-east-1`)
+- **Serviço Render:** `srv-dc5pg7l6e07s73bkvamg`
+
 > Use a **pasta raiz do projeto** (a que tem `render.yaml` e `DEPLOY.md`). O arquivo
 > `kora-perfumaria-para-site.zip` e a pasta com `COMO_SUBIR.md` são uma cópia antiga
 > feita para SQLite — não são a versão deste guia.
