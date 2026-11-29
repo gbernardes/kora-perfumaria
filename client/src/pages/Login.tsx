@@ -66,14 +66,6 @@ export function Login() {
     }
   }
 
-  const preencherDemo = (tipo: 'gerente' | 'vendedor') => {
-    setEmail(
-      tipo === 'gerente' ? 'admin@perfumaria.com' : 'vendedor@perfumaria.com',
-    )
-    setSenha(tipo === 'gerente' ? '200211' : 'vendedor123')
-    setErro('')
-  }
-
   return (
     <div className="relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-violet-700/15 blur-3xl" />
@@ -223,27 +215,6 @@ export function Login() {
                 </Button>
               </form>
 
-              <div className="mt-6 border-t border-border/60 pt-5">
-                <p className="mb-2 text-center text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Acesso de demonstração
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => preencherDemo('gerente')}
-                  >
-                    Gerente
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => preencherDemo('vendedor')}
-                  >
-                    Vendedor
-                  </Button>
-                </div>
-              </div>
             </div>
 
             <p className="mt-5 text-center text-[11px] text-muted-foreground/60">

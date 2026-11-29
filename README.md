@@ -114,14 +114,14 @@ Para publicar de graça (Render + Neon), veja o passo a passo em **[DEPLOY.md](D
 
 ---
 
-## Credenciais de demonstração
+## Acessos
 
 | Perfil | E-mail | Senha |
 | --- | --- | --- |
 | **Gerente** | `admin@perfumaria.com` | `200211` |
-| **Vendedor** | `vendedor@perfumaria.com` | `vendedor123` |
+| **Vendedor** | `leticia@perfumaria.com` | `leticia` |
 
-A tela de login tem botões **Gerente** e **Vendedor** que preenchem as credenciais.
+Não há mais botões de acesso de demonstração na tela de login — cada pessoa entra com seu e-mail e senha. O acesso de demonstração antigo (`vendedor@perfumaria.com`) foi desativado. Troque as senhas iniciais pelo painel.
 
 O seed também cria 6 perfumes de exemplo. O telefone do cliente não é obrigatório e o valor do fiado é informado na venda.
 
