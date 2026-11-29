@@ -18,6 +18,7 @@ export interface Produto {
   marca: string
   volumeMl: number
   genero: Genero
+  tipo: 'perfume' | 'remedio'
   precoVenda: number
   estoque: number
   estoqueMinimo: number
@@ -58,6 +59,7 @@ export interface Venda {
   produtoNome: string
   produtoMarca: string
   produtoVolumeMl: number
+  produtoTipo?: 'perfume' | 'remedio'
   fiado: ResumoFiadoVenda | null
   // Somente gerente
   custoUnitario?: number
@@ -95,6 +97,7 @@ export interface Fiado {
   dataVenda: string
   produtoNome: string
   produtoMarca: string
+  produtoTipo?: 'perfume' | 'remedio'
   quantidade: number
   parcelas: ParcelaFiado[]
   valorCustoVenda?: number

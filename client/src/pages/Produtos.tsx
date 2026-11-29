@@ -17,6 +17,7 @@ import { api, ApiError } from '../lib/api'
 import type { Genero, Produto } from '../lib/types'
 import { cn, formatBRL, formatarPercentual } from '../lib/utils'
 import { EmptyState, PageHeader, StatCard } from '../components/common'
+import { TipoToggle, useTipo } from '../components/TipoToggle'
 import { Alert } from '../components/ui/alert'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
@@ -71,6 +72,7 @@ function numero(valor: string): number {
 }
 
 export function Produtos() {
+  const tipo = useTipo()
   const { notificar } = useToast()
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -97,7 +99,7 @@ export function Produtos() {
     async (silencioso = false) => {
       if (!silencioso) setCarregando(true)
       try {
-        const params = new URLSearchParams()
+        const params = new URLSearchParams({ tipo })
         if (mostrarInativos) params.set('incluirInativos', '1')
         if (buscaAplicada) params.set('busca', buscaAplicada)
         const dados = await api.get<{ produtos: Produto[] }>(
@@ -114,7 +116,7 @@ export function Produtos() {
         if (!silencioso) setCarregando(false)
       }
     },
-    [mostrarInativos, buscaAplicada, notificar],
+    [mostrarInativos, buscaAplicada, notificar, tipo],
   )
 
   useEffect(() => {
@@ -190,6 +192,7 @@ export function Produtos() {
       precoVenda: numero(form.precoVenda),
       estoque: Math.floor(numero(form.estoque)),
       estoqueMinimo: Math.floor(numero(form.estoqueMinimo)),
+      tipo,
     }
 
     setSalvando(true)
@@ -300,13 +303,16 @@ export function Produtos() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo="Produtos"
+        titulo={tipo === 'remedio' ? 'Remédios' : 'Produtos'}
         descricao="Cadastro, preços, estoque mínimo e reposição do catálogo."
         icone={Package}
         acoes={
-          <Button onClick={abrirCriacao}>
-            <Plus className="h-4 w-4" /> Novo produto
-          </Button>
+          <div className="flex items-center gap-2">
+            <TipoToggle />
+            <Button onClick={abrirCriacao}>
+              <Plus className="h-4 w-4" /> Novo produto
+            </Button>
+          </div>
         }
       />
 

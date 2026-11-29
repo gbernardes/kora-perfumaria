@@ -30,6 +30,7 @@ import {
 } from '../lib/utils'
 import { PageHeader, PeriodoFiltro, StatCard, EmptyState } from '../components/common'
 import { StatusFiadoBadge } from '../components/common'
+import { TipoToggle, useTipo } from '../components/TipoToggle'
 import { Badge, type BadgeProps } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
@@ -54,6 +55,7 @@ const corForma: Record<FormaPagamento, BadgeProps['variant']> = {
 }
 
 export function Vendas() {
+  const tipo = useTipo()
   const { usuario } = useAuth()
   const { notificar } = useToast()
   const gerente = usuario?.perfil === 'gerente'
@@ -74,14 +76,14 @@ export function Vendas() {
     if (!de || !ate || de > ate) return
     setCarregando(true)
     try {
-      const params = new URLSearchParams({ de, ate })
+      const params = new URLSearchParams({ de, ate, tipo })
       if (forma !== 'todas') params.set('formaPagamento', forma)
       if (buscaAplicada) params.set('busca', buscaAplicada)
       if (gerente && vendedorId) params.set('vendedorId', vendedorId)
 
       const [lista, res] = await Promise.all([
         api.get<{ vendas: Venda[]; total: number }>(`/vendas?${params}`),
-        api.get<ResumoVendas>('/vendas/resumo'),
+        api.get<ResumoVendas>(`/vendas/resumo?tipo=${tipo}`),
       ])
       setVendas(lista.vendas)
       setResumo(res)
@@ -94,7 +96,7 @@ export function Vendas() {
     } finally {
       setCarregando(false)
     }
-  }, [de, ate, forma, buscaAplicada, vendedorId, gerente, notificar])
+  }, [de, ate, forma, buscaAplicada, vendedorId, gerente, notificar, tipo])
 
   useEffect(() => {
     carregar()
@@ -125,7 +127,7 @@ export function Vendas() {
   const exportar = async () => {
     setBaixando(true)
     try {
-      await baixarArquivo(`/relatorios/vendas.csv?de=${de}&ate=${ate}`)
+      await baixarArquivo(`/relatorios/vendas.csv?de=${de}&ate=${ate}&tipo=${tipo}`)
       notificar({ titulo: 'Relatório de vendas exportado.' })
     } catch (erro) {
       notificar({
@@ -150,12 +152,13 @@ export function Vendas() {
         icone={ShoppingBag}
         acoes={
           <>
+            <TipoToggle />
             <Button variant="outline" onClick={exportar} disabled={baixando}>
               <Download className="h-4 w-4" />
               {baixando ? 'Exportando...' : 'Exportar CSV'}
             </Button>
             <Link
-              to="/vendas/nova"
+              to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
             >
               <PlusCircle className="h-4 w-4" />
@@ -314,7 +317,7 @@ export function Vendas() {
             icone={Receipt}
             acao={
               <Link
-                to="/vendas/nova"
+                to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
               >
                 <PlusCircle className="h-4 w-4" /> Registrar venda

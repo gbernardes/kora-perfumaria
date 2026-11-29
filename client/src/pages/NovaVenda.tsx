@@ -32,6 +32,7 @@ import {
   rotuloForma,
 } from '../lib/utils'
 import { PageHeader } from '../components/common'
+import { TipoToggle, useTipo } from '../components/TipoToggle'
 import { Alert } from '../components/ui/alert'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
@@ -56,6 +57,7 @@ const formas: Array<{
 const atalhosParcelas = [1, 2, 3, 4, 5, 6, 10]
 
 export function NovaVenda() {
+  const tipo = useTipo()
   const { usuario } = useAuth()
   const { notificar } = useToast()
 
@@ -78,7 +80,9 @@ export function NovaVenda() {
 
   const carregarProdutos = useCallback(async (): Promise<Produto[]> => {
     try {
-      const dados = await api.get<{ produtos: Produto[] }>('/produtos')
+      const dados = await api.get<{ produtos: Produto[] }>(
+        `/produtos?tipo=${tipo}`,
+      )
       const disponiveis = dados.produtos.filter(
         (p) => p.ativo && p.estoque > 0,
       )
@@ -94,7 +98,7 @@ export function NovaVenda() {
     } finally {
       setCarregandoProdutos(false)
     }
-  }, [notificar])
+  }, [notificar, tipo])
 
   useEffect(() => {
     carregarProdutos()
@@ -250,17 +254,20 @@ export function NovaVenda() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo="Nova venda"
-        descricao="Selecione o perfume, a quantidade e a forma de pagamento. O estoque é atualizado automaticamente."
+        titulo={tipo === 'remedio' ? 'Nova venda de remédio' : 'Nova venda'}
+        descricao="Selecione o produto, a quantidade e a forma de pagamento. O estoque é atualizado automaticamente."
         icone={PlusCircle}
         acoes={
-          <Link
-            to="/vendas"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-xs text-muted-foreground hover:text-foreground"
-          >
-            Ver histórico
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-2">
+            <TipoToggle />
+            <Link
+              to={tipo === 'remedio' ? '/vendas?tipo=remedio' : '/vendas'}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-xs text-muted-foreground hover:text-foreground"
+            >
+              Ver histórico
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         }
       />
 

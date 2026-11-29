@@ -18,7 +18,7 @@ router.use(autenticar)
 
 export const includeVenda = {
   vendedor: { select: { id: true, nome: true } },
-  produto: { select: { id: true, nome: true, marca: true, volumeMl: true } },
+  produto: { select: { id: true, nome: true, marca: true, volumeMl: true, tipo: true } },
   fiado: { include: { parcelas: { orderBy: { numero: 'asc' as const } } } },
 }
 
@@ -85,6 +85,9 @@ router.post(
       })
       if (!produto || !produto.ativo) {
         throw new HttpError(404, 'Produto não encontrado ou inativo.')
+      }
+      if (produto.tipo === 'remedio' && req.usuario!.perfil !== 'gerente') {
+        throw new HttpError(403, 'Somente o gerente pode vender remédios.')
       }
       if (produto.estoque < dados.quantidade) {
         throw new HttpError(
@@ -171,9 +174,14 @@ router.get(
     )
     const forma = String(req.query.formaPagamento ?? '')
     const busca = String(req.query.busca ?? '').trim()
+    const tipo = String(req.query.tipo ?? 'perfume')
+    if (perfil !== 'gerente' && tipo === 'remedio') {
+      throw new HttpError(403, 'Você não tem acesso aos remédios.')
+    }
 
     const where: Prisma.VendaWhereInput = {
       dataVenda: { gte: periodo.inicio, lt: periodo.fim },
+      produto: { is: { tipo } },
     }
 
     if (perfil === 'vendedor') {
@@ -225,18 +233,28 @@ router.get(
     const perfil = req.usuario!.perfil
     const hoje = hojeISO()
     const inicioMes = `${hoje.slice(0, 8)}01`
+    const tipo = String(req.query.tipo ?? 'perfume')
+    if (perfil !== 'gerente' && tipo === 'remedio') {
+      throw new HttpError(403, 'Você não tem acesso aos remédios.')
+    }
 
-    const escopo: Prisma.VendaWhereInput = {}
-    const escopoFiado: Prisma.FiadoWhereInput = {}
+    const escopo: Prisma.VendaWhereInput = { produto: { is: { tipo } } }
+    const escopoFiado: Prisma.FiadoWhereInput = {
+      venda: { is: { produto: { is: { tipo } } } },
+    }
 
     if (perfil === 'vendedor') {
       escopo.vendedorId = req.usuario!.id
-      escopoFiado.venda = { vendedorId: req.usuario!.id }
+      escopoFiado.venda = {
+        is: { vendedorId: req.usuario!.id, produto: { is: { tipo } } },
+      }
     } else {
       const vendedorId = String(req.query.vendedorId ?? '')
       if (vendedorId) {
         escopo.vendedorId = vendedorId
-        escopoFiado.venda = { vendedorId }
+        escopoFiado.venda = {
+          is: { vendedorId, produto: { is: { tipo } } },
+        }
       }
     }
 

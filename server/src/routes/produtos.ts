@@ -20,6 +20,7 @@ const produtoSchema = z.object({
   genero: z.enum(['masculino', 'feminino', 'unissex'], {
     errorMap: () => ({ message: 'Gênero inválido.' }),
   }),
+  tipo: z.enum(['perfume', 'remedio']).default('perfume'),
   precoCusto: z.coerce.number().min(0, 'O custo não pode ser negativo.'),
   precoVenda: z.coerce.number().min(0, 'O preço de venda não pode ser negativo.'),
   estoque: z.coerce.number().int().min(0, 'O estoque não pode ser negativo.'),
@@ -32,6 +33,7 @@ const produtoSchema = z.object({
 const criarSchema = produtoSchema.extend({
   // Se não informado, usa o estoque mínimo padrão das configurações.
   estoqueMinimo: z.coerce.number().int().min(0).optional(),
+  tipo: z.enum(['perfume', 'remedio']).optional(),
 })
 
 const atualizarSchema = produtoSchema.partial()
@@ -59,6 +61,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const perfil = req.usuario!.perfil
     const busca = String(req.query.busca ?? '').trim()
+    const tipo = String(req.query.tipo ?? 'perfume')
+    if (perfil !== 'gerente' && tipo === 'remedio') {
+      throw new HttpError(403, 'Você não tem acesso aos remédios.')
+    }
     const incluirInativos =
       perfil === 'gerente' && String(req.query.incluirInativos ?? '') === '1'
     const apenasBaixo = String(req.query.estoqueBaixo ?? '') === '1'
@@ -66,6 +72,7 @@ router.get(
     const produtos = await prisma.produto.findMany({
       where: {
         ativo: incluirInativos ? undefined : true,
+        tipo,
         ...(busca
           ? {
               OR: [
@@ -98,6 +105,7 @@ router.post(
     const produto = await prisma.produto.create({
       data: {
         ...dados,
+        tipo: dados.tipo ?? 'perfume',
         estoqueMinimo:
           dados.estoqueMinimo ?? (await obterEstoqueMinimoPadrao()),
       },

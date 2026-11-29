@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { asyncHandler } from '../lib/http'
+import { asyncHandler, HttpError } from '../lib/http'
 import { autenticar, exigirGerente } from '../middleware/auth'
 import { resolverPeriodo, hojeISO, formatarDataHoraBR } from '../lib/datas'
 import { dataCsv, enviarCsv, moedaCsv } from '../lib/csv'
@@ -15,7 +15,7 @@ const includeFiado = {
   venda: {
     include: {
       vendedor: { select: { id: true, nome: true } },
-      produto: { select: { id: true, nome: true, marca: true, volumeMl: true } },
+      produto: { select: { id: true, nome: true, marca: true, volumeMl: true, tipo: true } },
     },
   },
 } satisfies Prisma.FiadoInclude
@@ -36,6 +36,10 @@ router.get(
   '/vendas.csv',
   asyncHandler(async (req, res) => {
     const perfil = req.usuario!.perfil
+    const tipo = String(req.query.tipo ?? 'perfume')
+    if (perfil !== 'gerente' && tipo === 'remedio') {
+      throw new HttpError(403, 'Você não tem acesso aos remédios.')
+    }
     const periodo = resolverPeriodo(
       req.query.de ? String(req.query.de) : undefined,
       req.query.ate ? String(req.query.ate) : undefined,
@@ -43,6 +47,7 @@ router.get(
 
     const where: Prisma.VendaWhereInput = {
       dataVenda: { gte: periodo.inicio, lt: periodo.fim },
+      produto: { is: { tipo } },
     }
     if (perfil === 'vendedor') where.vendedorId = req.usuario!.id
 
@@ -111,10 +116,18 @@ router.get(
   '/fiados.csv',
   asyncHandler(async (req, res) => {
     const perfil = req.usuario!.perfil
-    const where: Prisma.FiadoWhereInput =
-      perfil === 'vendedor'
-        ? { venda: { vendedorId: req.usuario!.id } }
-        : {}
+    const tipo = String(req.query.tipo ?? 'perfume')
+    if (perfil !== 'gerente' && tipo === 'remedio') {
+      throw new HttpError(403, 'Você não tem acesso aos remédios.')
+    }
+    const where: Prisma.FiadoWhereInput = {
+      venda: { is: { produto: { is: { tipo } } } },
+    }
+    if (perfil === 'vendedor') {
+      where.venda = {
+        is: { vendedorId: req.usuario!.id, produto: { is: { tipo } } },
+      }
+    }
 
     const statusFiltro = String(req.query.status ?? 'todos')
     const busca = String(req.query.busca ?? '').trim()
@@ -178,8 +191,10 @@ router.get(
 router.get(
   '/estoque.csv',
   exigirGerente,
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const tipo = String(req.query.tipo ?? 'perfume')
     const produtos = await prisma.produto.findMany({
+      where: { tipo },
       orderBy: [{ nome: 'asc' }, { marca: 'asc' }],
     })
 
@@ -189,6 +204,7 @@ router.get(
       [
         'Produto',
         'Marca',
+        'Tipo',
         'Volume (ml)',
         'Gênero',
         'Preço de custo',
@@ -202,6 +218,7 @@ router.get(
       produtos.map((p) => [
         p.nome,
         p.marca,
+        p.tipo === 'remedio' ? 'Remédio' : 'Perfume',
         p.volumeMl,
         p.genero,
         moedaCsv(p.precoCusto),

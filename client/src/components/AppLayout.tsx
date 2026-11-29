@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Pill,
   PlusCircle,
   Settings,
   ShoppingBag,
@@ -180,6 +181,22 @@ export function AppLayout() {
             ))}
           </div>
         </div>
+
+        {gerente && (
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground/60">
+              Módulo exclusivo
+            </p>
+            <div className="space-y-1">
+              <ItemNav
+                para="/dashboard?tipo=remedio"
+                rotulo="Remédios"
+                icone={Pill}
+                aoNavegar={aoNavegar}
+              />
+            </div>
+          </div>
+        )}
 
         {gerente && (
           <div>

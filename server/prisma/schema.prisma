@@ -30,6 +30,8 @@ model Produto {
   marca         String
   volumeMl      Int
   genero        String // "masculino" | "feminino" | "unissex"
+  // "perfume" (padrão) ou "remedio". Remédios são visíveis só para gerente.
+  tipo          String   @default("perfume")
   precoCusto    Float
   precoVenda    Float
   estoque       Int      @default(0)

@@ -19,6 +19,7 @@ import {
   primeiroDiaMesISO,
 } from '../lib/utils'
 import { EmptyState, PageHeader, PeriodoFiltro } from '../components/common'
+import { TipoToggle, useTipo } from '../components/TipoToggle'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
 import {
@@ -52,6 +53,7 @@ interface ClienteFiado {
 }
 
 export function Relatorios() {
+  const tipo = useTipo()
   const { notificar } = useToast()
   const [de, setDe] = useState(primeiroDiaMesISO)
   const [ate, setAte] = useState(hojeISO)
@@ -65,8 +67,10 @@ export function Relatorios() {
     setCarregando(true)
     try {
       const [resFiados, resProdutos] = await Promise.all([
-        api.get<{ fiados: Fiado[] }>('/fiados'),
-        api.get<{ produtos: Produto[] }>('/produtos?incluirInativos=1'),
+        api.get<{ fiados: Fiado[] }>(`/fiados?tipo=${tipo}`),
+        api.get<{ produtos: Produto[] }>(
+          `/produtos?incluirInativos=1&tipo=${tipo}`,
+        ),
       ])
       setFiados(resFiados.fiados)
       setProdutos(resProdutos.produtos)
@@ -79,7 +83,7 @@ export function Relatorios() {
     } finally {
       setCarregando(false)
     }
-  }, [notificar])
+  }, [notificar, tipo])
 
   useEffect(() => {
     carregar()
@@ -144,9 +148,12 @@ export function Relatorios() {
         descricao="Exporte dados em CSV e consulte os relatórios de fiados e estoque."
         icone={FileSpreadsheet}
         acoes={
-          <Button variant="outline" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" /> Imprimir
-          </Button>
+          <div className="flex items-center gap-2">
+            <TipoToggle />
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer className="h-4 w-4" /> Imprimir
+            </Button>
+          </div>
         }
       />
 
@@ -177,7 +184,10 @@ export function Relatorios() {
             <Button
               className="w-full"
               onClick={() =>
-                exportar('vendas', `/relatorios/vendas.csv?de=${de}&ate=${ate}`)
+                exportar(
+                  'vendas',
+                  `/relatorios/vendas.csv?de=${de}&ate=${ate}&tipo=${tipo}`,
+                )
               }
               disabled={baixando === 'vendas'}
             >
@@ -208,7 +218,10 @@ export function Relatorios() {
               variant="secondary"
               className="w-full"
               onClick={() =>
-                exportar('fiados', '/relatorios/fiados.csv?status=todos')
+                exportar(
+                  'fiados',
+                  `/relatorios/fiados.csv?status=todos&tipo=${tipo}`,
+                )
               }
               disabled={baixando === 'fiados'}
             >
@@ -244,7 +257,9 @@ export function Relatorios() {
             <Button
               variant="secondary"
               className="w-full"
-              onClick={() => exportar('estoque', '/relatorios/estoque.csv')}
+              onClick={() =>
+                exportar('estoque', `/relatorios/estoque.csv?tipo=${tipo}`)
+              }
               disabled={baixando === 'estoque'}
             >
               <Download className="h-4 w-4" />

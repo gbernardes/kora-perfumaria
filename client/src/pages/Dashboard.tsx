@@ -40,6 +40,7 @@ import {
   rotuloForma,
 } from '../lib/utils'
 import { EmptyState, PageHeader, PeriodoFiltro, StatCard } from '../components/common'
+import { TipoToggle, useTipo } from '../components/TipoToggle'
 import { Alert } from '../components/ui/alert'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
@@ -78,6 +79,7 @@ function compacto(valor: number): string {
 }
 
 export function Dashboard() {
+  const tipo = useTipo()
   const [de, setDe] = useState(primeiroDiaMesISO)
   const [ate, setAte] = useState(hojeISO)
   const [dados, setDados] = useState<DashboardData | null>(null)
@@ -90,7 +92,7 @@ export function Dashboard() {
     setErro('')
     try {
       const resposta = await api.get<DashboardData>(
-        `/dashboard?de=${de}&ate=${ate}`,
+        `/dashboard?de=${de}&ate=${ate}&tipo=${tipo}`,
       )
       setDados(resposta)
     } catch (e) {
@@ -102,7 +104,7 @@ export function Dashboard() {
     } finally {
       setCarregando(false)
     }
-  }, [de, ate])
+  }, [de, ate, tipo])
 
   useEffect(() => {
     carregar()
@@ -129,16 +131,19 @@ export function Dashboard() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo="Dashboard"
-        descricao="A saúde da sua perfumaria em números: vendas, lucro, fiados e estoque."
+        titulo={tipo === 'remedio' ? 'Dashboard de remédios' : 'Dashboard'}
+        descricao="A saúde do seu negócio em números: vendas, lucro, fiados e estoque."
         icone={BarChart3}
         acoes={
-          <Button variant="outline" onClick={carregar} disabled={carregando}>
-            <RefreshCw
-              className={`h-4 w-4 ${carregando ? 'animate-spin' : ''}`}
-            />
-            Atualizar
-          </Button>
+          <div className="flex items-center gap-2">
+            <TipoToggle />
+            <Button variant="outline" onClick={carregar} disabled={carregando}>
+              <RefreshCw
+                className={`h-4 w-4 ${carregando ? 'animate-spin' : ''}`}
+              />
+              Atualizar
+            </Button>
+          </div>
         }
       />
 

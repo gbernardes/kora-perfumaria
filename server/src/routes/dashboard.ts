@@ -33,11 +33,13 @@ router.get(
       req.query.ate ? String(req.query.ate) : undefined,
     )
     const hoje = hojeISO()
+    const tipo = String(req.query.tipo ?? 'perfume')
 
     const [vendas, fiados, produtos, vendedores] = await Promise.all([
       prisma.venda.findMany({
         where: {
           dataVenda: { gte: periodo.inicio, lt: periodo.fim },
+          produto: { is: { tipo } },
         },
         include: {
           vendedor: { select: { id: true, nome: true } },
@@ -46,6 +48,7 @@ router.get(
         orderBy: { dataVenda: 'desc' },
       }),
       prisma.fiado.findMany({
+        where: { venda: { is: { produto: { is: { tipo } } } } },
         include: {
           parcelas: true,
           venda: {
@@ -56,7 +59,7 @@ router.get(
           },
         },
       }),
-      prisma.produto.findMany({ where: { ativo: true } }),
+      prisma.produto.findMany({ where: { ativo: true, tipo } }),
       // Somente vendedores entram no ranking. Se um gerente também vender,
       // ele é adicionado depois, a partir das vendas do período.
       prisma.usuario.findMany({

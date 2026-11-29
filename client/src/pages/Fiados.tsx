@@ -30,6 +30,7 @@ import { Input } from '../components/ui/input'
 import { Progress } from '../components/ui/progress'
 import { Skeleton } from '../components/ui/skeleton'
 import { useToast } from '../components/ui/toast'
+import { TipoToggle, useTipo } from '../components/TipoToggle'
 
 const filtros: Array<{ valor: string; rotulo: string }> = [
   { valor: 'todos', rotulo: 'Todos' },
@@ -39,6 +40,7 @@ const filtros: Array<{ valor: string; rotulo: string }> = [
 ]
 
 export function Fiados() {
+  const tipo = useTipo()
   const { usuario } = useAuth()
   const { notificar } = useToast()
   const gerente = usuario?.perfil === 'gerente'
@@ -57,7 +59,7 @@ export function Fiados() {
     async (silencioso = false) => {
       if (!silencioso) setCarregando(true)
       try {
-        const params = new URLSearchParams()
+        const params = new URLSearchParams({ tipo })
         if (status !== 'todos') params.set('status', status)
         if (buscaAplicada) params.set('busca', buscaAplicada)
         const dados = await api.get<{
@@ -77,7 +79,7 @@ export function Fiados() {
         if (!silencioso) setCarregando(false)
       }
     },
-    [status, buscaAplicada, notificar],
+    [status, buscaAplicada, notificar, tipo],
   )
 
   useEffect(() => {
@@ -119,7 +121,7 @@ export function Fiados() {
   const exportar = async () => {
     setBaixando(true)
     try {
-      const params = new URLSearchParams()
+      const params = new URLSearchParams({ tipo })
       if (status !== 'todos') params.set('status', status)
       if (buscaAplicada) params.set('busca', buscaAplicada)
       await baixarArquivo(`/relatorios/fiados.csv?${params}`)
@@ -145,7 +147,7 @@ export function Fiados() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo="Fiados"
+        titulo={tipo === 'remedio' ? 'Fiados de remédios' : 'Fiados'}
         descricao={
           gerente
             ? 'Todos os fiados da loja: acompanhe vencimentos, receba parcelas e cobre atrasos.'
@@ -154,12 +156,13 @@ export function Fiados() {
         icone={HandCoins}
         acoes={
           <>
+            <TipoToggle />
             <Button variant="outline" onClick={exportar} disabled={baixando}>
               <Download className="h-4 w-4" />
               {baixando ? 'Exportando...' : 'Exportar CSV'}
             </Button>
             <Link
-              to="/vendas/nova"
+              to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-glow hover:bg-primary/90"
             >
               <PlusCircle className="h-4 w-4" /> Venda fiada
@@ -283,7 +286,7 @@ export function Fiados() {
                 </Button>
               ) : (
                 <Link
-                  to="/vendas/nova"
+                  to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
                   className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
                 >
                   <PlusCircle className="h-4 w-4" /> Registrar venda fiada

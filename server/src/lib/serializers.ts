@@ -17,6 +17,7 @@ export function produtoPublico(produto: Produto, perfil: Perfil) {
     marca: produto.marca,
     volumeMl: produto.volumeMl,
     genero: produto.genero,
+    tipo: produto.tipo,
     precoVenda: produto.precoVenda,
     estoque: produto.estoque,
     estoqueMinimo: produto.estoqueMinimo,
@@ -45,7 +46,7 @@ export function produtoPublico(produto: Produto, perfil: Perfil) {
 
 export type VendaComRelacoes = Venda & {
   vendedor: { id: string; nome: string }
-  produto: { id: string; nome: string; marca: string; volumeMl: number }
+  produto: { id: string; nome: string; marca: string; volumeMl: number; tipo: string }
   fiado: (Fiado & { parcelas: ParcelaFiado[] }) | null
 }
 
@@ -68,6 +69,7 @@ export function vendaPublica(venda: VendaComRelacoes, perfil: Perfil) {
     produtoNome: venda.produto.nome,
     produtoMarca: venda.produto.marca,
     produtoVolumeMl: venda.produto.volumeMl,
+    produtoTipo: venda.produto.tipo,
     fiado: venda.fiado
       ? {
           id: venda.fiado.id,
@@ -102,7 +104,7 @@ export type FiadoComRelacoes = Fiado & {
   parcelas: ParcelaFiado[]
   venda: Venda & {
     vendedor: { id: string; nome: string }
-    produto: { id: string; nome: string; marca: string; volumeMl: number }
+    produto: { id: string; nome: string; marca: string; volumeMl: number; tipo: string }
   }
 }
 
@@ -143,6 +145,7 @@ export function fiadoPublico(fiado: FiadoComRelacoes, perfil: Perfil) {
     dataVenda: fiado.venda.dataVenda,
     produtoNome: fiado.venda.produto.nome,
     produtoMarca: fiado.venda.produto.marca,
+    produtoTipo: fiado.venda.produto.tipo,
     quantidade: fiado.venda.quantidade,
     parcelas,
   }

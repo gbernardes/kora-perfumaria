@@ -16,7 +16,7 @@ const includeFiado = {
   venda: {
     include: {
       vendedor: { select: { id: true, nome: true } },
-      produto: { select: { id: true, nome: true, marca: true, volumeMl: true } },
+      produto: { select: { id: true, nome: true, marca: true, volumeMl: true, tipo: true } },
     },
   },
 } satisfies Prisma.FiadoInclude
@@ -63,13 +63,23 @@ router.get(
   '/',
   asyncHandler(async (req, res) => {
     const perfil = req.usuario!.perfil
-    const where: Prisma.FiadoWhereInput = {}
+    const tipo = String(req.query.tipo ?? 'perfume')
+    if (perfil !== 'gerente' && tipo === 'remedio') {
+      throw new HttpError(403, 'Você não tem acesso aos remédios.')
+    }
+    const where: Prisma.FiadoWhereInput = {
+      venda: { is: { produto: { is: { tipo } } } },
+    }
 
     if (perfil === 'vendedor') {
-      where.venda = { vendedorId: req.usuario!.id }
+      where.venda = {
+        is: { vendedorId: req.usuario!.id, produto: { is: { tipo } } },
+      }
     } else {
       const vendedorId = String(req.query.vendedorId ?? '')
-      if (vendedorId) where.venda = { vendedorId }
+      if (vendedorId) {
+        where.venda = { is: { vendedorId, produto: { is: { tipo } } } }
+      }
     }
 
     const busca = String(req.query.busca ?? '').trim()
