@@ -31,6 +31,11 @@ async function main() {
   })
 
   for (const produto of produtos) {
+    // O usuário pediu explicitamente para NÃO mexer nos body splash.
+    if (normalizar(produto.nome).startsWith('body splash')) {
+      console.log(`Preservado: ${produto.nome} (${produto.marca})`)
+      continue
+    }
     // Duplicata antiga da Victoria (marca em minúsculas, preços diferentes).
     if (produto.nome === 'Victoria' && produto.marca === 'lattafa') {
       if (produto._count.vendas === 0) {
