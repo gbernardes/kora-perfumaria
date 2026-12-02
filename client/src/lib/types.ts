@@ -223,3 +223,60 @@ export interface DashboardData {
     formaPagamento: FormaPagamento
   }>
 }
+
+/* --------------------------- Relatório financeiro -------------------------- */
+export type TipoModulo = 'perfume' | 'remedio'
+export type TipoDespesa = TipoModulo | 'geral'
+
+export interface ResumoFinanceiro {
+  vendas: number
+  unidades: number
+  faturamento: number
+  custoVendido: number
+  lucroBruto: number
+  despesas: number
+  lucroLiquido: number
+  margemBruta: number
+  margemLiquida: number
+  ticketMedio: number
+  estoqueUnidades: number
+  estoqueCusto: number
+  estoqueVenda: number
+  lucroPotencialEstoque: number
+  fiadosAReceber: number
+  fiadosAbertos: number
+}
+
+export interface ProdutoFinanceiro {
+  id: string
+  nome: string
+  marca: string
+  tipo: TipoModulo
+  ativo: boolean
+  quantidade: number
+  faturamento: number
+  custo: number
+  lucro: number
+  margem: number
+  estoque: number
+  estoqueCusto: number
+  estoqueVenda: number
+}
+
+export interface Despesa {
+  id: string
+  descricao: string
+  categoria: string
+  tipo: TipoDespesa
+  valor: number
+  data: string
+}
+
+export interface FinanceiroData {
+  periodo: { de: string; ate: string }
+  modulos: { perfume: ResumoFinanceiro; remedio: ResumoFinanceiro }
+  total: ResumoFinanceiro
+  despesasGerais: number
+  despesas: Despesa[]
+  produtos: ProdutoFinanceiro[]
+}

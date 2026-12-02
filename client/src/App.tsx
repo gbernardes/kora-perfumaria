@@ -9,6 +9,7 @@ import { NovaVenda } from './pages/NovaVenda'
 import { Fiados } from './pages/Fiados'
 import { Produtos } from './pages/Produtos'
 import { Relatorios } from './pages/Relatorios'
+import { Financeiro } from './pages/Financeiro'
 import { Configuracoes } from './pages/Configuracoes'
 import { Usuarios } from './pages/Usuarios'
 
@@ -81,6 +82,14 @@ export default function App() {
           element={
             <ProtectedRoute perfil="gerente">
               <Relatorios />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/financeiro"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <Financeiro />
             </ProtectedRoute>
           }
         />

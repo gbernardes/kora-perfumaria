@@ -101,3 +101,17 @@ model Configuracao {
   chave String @id
   valor String
 }
+
+/// Gastos lançados pelo gerente. "tipo" separa perfume, remédio ou despesa geral.
+model Despesa {
+  id        String   @id @default(cuid())
+  descricao String
+  categoria String   @default("outros")
+  tipo      String   @default("geral") // "perfume" | "remedio" | "geral"
+  valor     Float
+  data      DateTime @default(now())
+  criadoEm  DateTime @default(now())
+
+  @@index([data])
+  @@index([tipo])
+}

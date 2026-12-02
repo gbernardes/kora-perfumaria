@@ -6,6 +6,7 @@ import { autenticar, exigirGerente } from '../middleware/auth'
 import { resolverPeriodo, hojeISO, formatarDataHoraBR } from '../lib/datas'
 import { dataCsv, enviarCsv, moedaCsv } from '../lib/csv'
 import { fiadoPublico } from '../lib/serializers'
+import { gerarFinanceiro } from '../services/financeiro'
 
 const router = Router()
 router.use(autenticar)
@@ -229,6 +230,156 @@ router.get(
         p.ativo ? 'Sim' : 'Não',
         moedaCsv(p.estoque * p.precoCusto),
       ]),
+    )
+  }),
+)
+
+/**
+ * GET /api/relatorios/financeiro
+ * Relatório consolidado de perfumes e remédios: faturamento, custo vendido,
+ * despesas, lucro bruto/líquido, capital em estoque e fiados a receber.
+ * Exclusivo do gerente.
+ */
+router.get(
+  '/financeiro',
+  exigirGerente,
+  asyncHandler(async (req, res) => {
+    const dados = await gerarFinanceiro(
+      req.query.de ? String(req.query.de) : undefined,
+      req.query.ate ? String(req.query.ate) : undefined,
+    )
+    res.json(dados)
+  }),
+)
+
+/** GET /api/relatorios/financeiro.csv — mesma visão em CSV (gerente). */
+router.get(
+  '/financeiro.csv',
+  exigirGerente,
+  asyncHandler(async (req, res) => {
+    const dados = await gerarFinanceiro(
+      req.query.de ? String(req.query.de) : undefined,
+      req.query.ate ? String(req.query.ate) : undefined,
+    )
+
+    const rotuloModulo = (tipo: string) =>
+      tipo === 'remedio' ? 'Remédios' : 'Perfumes'
+
+    const linhas: Array<Array<string | number | null | undefined>> = [
+      ['RESUMO POR MÓDULO'],
+      [
+        'Módulo',
+        'Vendas',
+        'Unidades vendidas',
+        'Faturamento',
+        'Custo vendido (CMV)',
+        'Lucro bruto',
+        'Despesas',
+        'Lucro líquido',
+        'Margem bruta (%)',
+        'Margem líquida (%)',
+        'Capital em estoque',
+        'Fiados a receber',
+      ],
+    ]
+
+    for (const chave of ['perfume', 'remedio'] as const) {
+      const r = dados.modulos[chave]
+      linhas.push([
+        rotuloModulo(chave),
+        r.vendas,
+        r.unidades,
+        moedaCsv(r.faturamento),
+        moedaCsv(r.custoVendido),
+        moedaCsv(r.lucroBruto),
+        moedaCsv(r.despesas),
+        moedaCsv(r.lucroLiquido),
+        moedaCsv(r.margemBruta),
+        moedaCsv(r.margemLiquida),
+        moedaCsv(r.estoqueCusto),
+        moedaCsv(r.fiadosAReceber),
+      ])
+    }
+
+    const t = dados.total
+    linhas.push([
+      'TOTAL (inclui despesas gerais)',
+      t.vendas,
+      t.unidades,
+      moedaCsv(t.faturamento),
+      moedaCsv(t.custoVendido),
+      moedaCsv(t.lucroBruto),
+      moedaCsv(t.despesas),
+      moedaCsv(t.lucroLiquido),
+      moedaCsv(t.margemBruta),
+      moedaCsv(t.margemLiquida),
+      moedaCsv(t.estoqueCusto),
+      moedaCsv(t.fiadosAReceber),
+    ])
+    linhas.push([
+      'Despesas gerais (não atribuídas)',
+      '',
+      '',
+      '',
+      '',
+      '',
+      moedaCsv(dados.despesasGerais),
+      '',
+      '',
+      '',
+      '',
+      '',
+    ])
+
+    linhas.push([])
+    linhas.push(['DETALHAMENTO POR PRODUTO'])
+    linhas.push([
+      'Tipo',
+      'Produto',
+      'Marca',
+      'Unidades vendidas',
+      'Faturamento',
+      'Custo vendido',
+      'Lucro',
+      'Margem (%)',
+      'Estoque atual',
+      'Custo em estoque',
+      'Venda potencial do estoque',
+    ])
+    for (const p of dados.produtos) {
+      linhas.push([
+        rotuloModulo(p.tipo),
+        p.nome,
+        p.marca,
+        p.quantidade,
+        moedaCsv(p.faturamento),
+        moedaCsv(p.custo),
+        moedaCsv(p.lucro),
+        moedaCsv(p.margem),
+        p.estoque,
+        moedaCsv(p.estoqueCusto),
+        moedaCsv(p.estoqueVenda),
+      ])
+    }
+
+    linhas.push([])
+    linhas.push(['DESPESAS LANÇADAS NO PERÍODO'])
+    linhas.push(['Data', 'Descrição', 'Categoria', 'Módulo', 'Valor'])
+    for (const d of dados.despesas) {
+      linhas.push([
+        dataCsv(d.data),
+        d.descricao,
+        d.categoria,
+        d.tipo === 'geral' ? 'Geral' : rotuloModulo(d.tipo),
+        moedaCsv(d.valor),
+      ])
+    }
+
+    enviarCsv(
+      res,
+      `financeiro-${dados.periodo.de}-a-${dados.periodo.ate}.csv`,
+      ['Relatório financeiro Kora'],
+      linhas,
     )
   }),
 )

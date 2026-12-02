@@ -4,6 +4,7 @@ import {
   BarChart3,
   HandCoins,
   KeyRound,
+  Landmark,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -26,13 +27,15 @@ import { Alert } from './ui/alert'
 import { useToast } from './ui/toast'
 
 const operacao = [
-  { para: '/dashboard', rotulo: 'Dashboard', icone: LayoutDashboard, gerente: true },
   { para: '/vendas', rotulo: 'Vendas', icone: ShoppingBag, gerente: false },
   { para: '/vendas/nova', rotulo: 'Nova venda', icone: PlusCircle, gerente: false },
   { para: '/fiados', rotulo: 'Fiados', icone: HandCoins, gerente: false },
 ]
 
+// Itens de gestão: somente o gerente vê este bloco (dashboard inclusive).
 const gestao = [
+  { para: '/dashboard', rotulo: 'Dashboard', icone: LayoutDashboard },
+  { para: '/financeiro', rotulo: 'Relatório financeiro', icone: Landmark },
   { para: '/produtos', rotulo: 'Produtos', icone: Package },
   { para: '/relatorios', rotulo: 'Relatórios', icone: BarChart3 },
   { para: '/usuarios', rotulo: 'Equipe', icone: Users },

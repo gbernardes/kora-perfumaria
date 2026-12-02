@@ -9,6 +9,7 @@ import vendasRoutes from './routes/vendas'
 import fiadosRoutes from './routes/fiados'
 import dashboardRoutes from './routes/dashboard'
 import relatoriosRoutes from './routes/relatorios'
+import despesasRoutes from './routes/despesas'
 import configuracoesRoutes from './routes/configuracoes'
 import usuariosRoutes from './routes/usuarios'
 import { tratarErros } from './lib/http'
@@ -35,6 +36,7 @@ app.use('/api/vendas', vendasRoutes)
 app.use('/api/fiados', fiadosRoutes)
 app.use('/api/dashboard', dashboardRoutes)
 app.use('/api/relatorios', relatoriosRoutes)
+app.use('/api/despesas', despesasRoutes)
 app.use('/api/configuracoes', configuracoesRoutes)
 app.use('/api/usuarios', usuariosRoutes)
 
