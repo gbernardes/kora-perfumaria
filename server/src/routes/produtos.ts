@@ -10,7 +10,7 @@ const router = Router()
 router.use(autenticar)
 
 const produtoSchema = z.object({
-  nome: z.string().trim().min(2, 'Informe o nome do perfume.').max(120),
+  nome: z.string().trim().min(2, 'Informe o nome do produto.').max(120),
   marca: z.string().trim().min(1, 'Informe a marca.').max(80),
   volumeMl: z.coerce
     .number()
@@ -20,7 +20,7 @@ const produtoSchema = z.object({
   genero: z.enum(['masculino', 'feminino', 'unissex'], {
     errorMap: () => ({ message: 'Gênero inválido.' }),
   }),
-  tipo: z.enum(['perfume', 'remedio']).default('perfume'),
+  tipo: z.enum(['perfume', 'remedio']),
   precoCusto: z.coerce.number().min(0, 'O custo não pode ser negativo.'),
   precoVenda: z.coerce.number().min(0, 'O preço de venda não pode ser negativo.'),
   estoque: z.coerce.number().int().min(0, 'O estoque não pode ser negativo.'),

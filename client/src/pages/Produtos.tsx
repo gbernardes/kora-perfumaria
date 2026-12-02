@@ -73,6 +73,7 @@ function numero(valor: string): number {
 
 export function Produtos() {
   const tipo = useTipo()
+  const remedio = tipo === 'remedio'
   const { notificar } = useToast()
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -163,7 +164,7 @@ export function Produtos() {
     setErroForm('')
 
     if (form.nome.trim().length < 2) {
-      setErroForm('Informe o nome do perfume.')
+      setErroForm(remedio ? 'Informe o nome do remédio.' : 'Informe o nome do perfume.')
       return
     }
     if (!form.marca.trim()) {
@@ -213,7 +214,7 @@ export function Produtos() {
       setErroForm(
         erro instanceof ApiError
           ? erro.message
-          : 'Não foi possível salvar o produto.',
+          : `Não foi possível salvar o ${remedio ? 'remédio' : 'produto'}.`,
       )
     } finally {
       setSalvando(false)
@@ -303,14 +304,19 @@ export function Produtos() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo={tipo === 'remedio' ? 'Remédios' : 'Produtos'}
-        descricao="Cadastro, preços, estoque mínimo e reposição do catálogo."
+        titulo={remedio ? 'Estoque de remédios' : 'Produtos'}
+        descricao={
+          remedio
+            ? 'Estoque separado de remédios: cadastro, preços, mínimo e reposição.'
+            : 'Cadastro, preços, estoque mínimo e reposição do catálogo.'
+        }
         icone={Package}
         acoes={
           <div className="flex items-center gap-2">
             <TipoToggle />
             <Button onClick={abrirCriacao}>
-              <Plus className="h-4 w-4" /> Novo produto
+              <Plus className="h-4 w-4" />{' '}
+              {remedio ? 'Novo remédio' : 'Novo produto'}
             </Button>
           </div>
         }
@@ -318,7 +324,7 @@ export function Produtos() {
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          rotulo="Produtos ativos"
+          rotulo={remedio ? 'Remédios ativos' : 'Produtos ativos'}
           valor={String(ativos.length)}
           detalhe={`${produtos.length} no total`}
           icone={Package}
@@ -353,7 +359,9 @@ export function Produtos() {
       {totais.baixos.length > 0 && (
         <Alert
           variante="warning"
-          titulo={`${totais.baixos.length} produto(s) com estoque baixo`}
+          titulo={`${totais.baixos.length} ${
+            remedio ? 'remédio(s)' : 'produto(s)'
+          } com estoque baixo`}
           className="mb-5"
         >
           {totais.baixos
@@ -421,12 +429,19 @@ export function Produtos() {
           </div>
         ) : produtos.length === 0 ? (
           <EmptyState
-            titulo="Nenhum produto encontrado"
-            descricao="Cadastre o primeiro perfume ou ajuste os filtros de busca."
+            titulo={
+              remedio ? 'Nenhum remédio cadastrado' : 'Nenhum produto encontrado'
+            }
+            descricao={
+              remedio
+                ? 'Cadastre o primeiro remédio neste estoque separado.'
+                : 'Cadastre o primeiro perfume ou ajuste os filtros de busca.'
+            }
             icone={Package}
             acao={
               <Button onClick={abrirCriacao} size="sm">
-                <Plus className="h-4 w-4" /> Cadastrar produto
+                <Plus className="h-4 w-4" />{' '}
+                {remedio ? 'Cadastrar remédio' : 'Cadastrar produto'}
               </Button>
             }
           />
@@ -436,7 +451,7 @@ export function Produtos() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Produto</TableHead>
+                    <TableHead>{remedio ? 'Remédio' : 'Produto'}</TableHead>
                     <TableHead className="text-right">Custo</TableHead>
                     <TableHead className="text-right">Venda</TableHead>
                     <TableHead className="text-right">Margem</TableHead>
@@ -630,7 +645,13 @@ export function Produtos() {
         <DialogContent tamanho="lg">
           <DialogHeader>
             <DialogTitle>
-              {editando ? 'Editar produto' : 'Novo produto'}
+              {editando
+                ? remedio
+                  ? 'Editar remédio'
+                  : 'Editar produto'
+                : remedio
+                  ? 'Novo remédio'
+                  : 'Novo produto'}
             </DialogTitle>
             <DialogDescription>
               Preços de custo são visíveis apenas para o gerente.
@@ -640,26 +661,30 @@ export function Produtos() {
             {erroForm && <Alert variante="destructive">{erroForm}</Alert>}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="nome-produto">Nome do perfume</Label>
+                <Label htmlFor="nome-produto">
+                  {remedio ? 'Nome do remédio' : 'Nome do perfume'}
+                </Label>
                 <Input
                   id="nome-produto"
                   value={form.nome}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, nome: e.target.value }))
                   }
-                  placeholder="Ex.: Noir Absolu"
+                  placeholder={remedio ? 'Ex.: Dipirona 500mg' : 'Ex.: Noir Absolu'}
                   required
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="marca-produto">Marca</Label>
+                <Label htmlFor="marca-produto">
+                  {remedio ? 'Laboratório / marca' : 'Marca'}
+                </Label>
                 <Input
                   id="marca-produto"
                   value={form.marca}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, marca: e.target.value }))
                   }
-                  placeholder="Ex.: Maison Élan"
+                  placeholder={remedio ? 'Ex.: Medley' : 'Ex.: Maison Élan'}
                   required
                 />
               </div>

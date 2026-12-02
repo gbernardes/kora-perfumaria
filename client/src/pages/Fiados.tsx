@@ -162,7 +162,7 @@ export function Fiados() {
               {baixando ? 'Exportando...' : 'Exportar CSV'}
             </Button>
             <Link
-              to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
+              to={tipo === 'remedio' ? '/remedios/vendas/nova' : '/vendas/nova'}
               className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-glow hover:bg-primary/90"
             >
               <PlusCircle className="h-4 w-4" /> Venda fiada
@@ -286,7 +286,7 @@ export function Fiados() {
                 </Button>
               ) : (
                 <Link
-                  to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
+                  to={tipo === 'remedio' ? '/remedios/vendas/nova' : '/vendas/nova'}
                   className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
                 >
                   <PlusCircle className="h-4 w-4" /> Registrar venda fiada

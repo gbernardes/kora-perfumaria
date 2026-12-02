@@ -8,7 +8,6 @@ import {
   LogOut,
   Menu,
   Package,
-  Pill,
   PlusCircle,
   Settings,
   ShoppingBag,
@@ -38,6 +37,35 @@ const gestao = [
   { para: '/relatorios', rotulo: 'Relatórios', icone: BarChart3 },
   { para: '/usuarios', rotulo: 'Equipe', icone: Users },
   { para: '/configuracoes', rotulo: 'Configurações', icone: Settings },
+]
+
+// Área exclusiva do gerente. O estoque de remédios é totalmente separado do
+// estoque de perfumes (mesma tela, porém presa ao tipo "remedio").
+const exclusivo = [
+  {
+    para: '/remedios',
+    rotulo: 'Dashboard de remédios',
+    icone: LayoutDashboard,
+    fim: true,
+  },
+  { para: '/remedios/estoque', rotulo: 'Estoque de remédios', icone: Package },
+  {
+    para: '/remedios/vendas',
+    rotulo: 'Vendas de remédios',
+    icone: ShoppingBag,
+    fim: true,
+  },
+  {
+    para: '/remedios/vendas/nova',
+    rotulo: 'Nova venda de remédio',
+    icone: PlusCircle,
+  },
+  { para: '/remedios/fiados', rotulo: 'Fiados de remédios', icone: HandCoins },
+  {
+    para: '/remedios/relatorios',
+    rotulo: 'Relatórios de remédios',
+    icone: BarChart3,
+  },
 ]
 
 function Logo({ compacto }: { compacto?: boolean }) {
@@ -124,7 +152,7 @@ export function AppLayout() {
   const gerente = usuario.perfil === 'gerente'
   const itensVisiveis = operacao.filter((item) => !item.gerente || gerente)
   const tituloAtual =
-    [...operacao, ...gestao]
+    [...exclusivo, ...operacao, ...gestao]
       .sort((a, b) => b.para.length - a.para.length)
       .find((item) => local.pathname.startsWith(item.para))?.rotulo ?? 'Kora'
 
@@ -185,15 +213,12 @@ export function AppLayout() {
         {gerente && (
           <div>
             <p className="mb-2 px-3 text-[10px] font-medium uppercase tracking-[0.22em] text-muted-foreground/60">
-              Módulo exclusivo
+              Módulo exclusivo · Remédios
             </p>
             <div className="space-y-1">
-              <ItemNav
-                para="/dashboard?tipo=remedio"
-                rotulo="Remédios"
-                icone={Pill}
-                aoNavegar={aoNavegar}
-              />
+              {exclusivo.map((item) => (
+                <ItemNav key={item.para} {...item} aoNavegar={aoNavegar} />
+              ))}
             </div>
           </div>
         )}

@@ -100,6 +100,57 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Módulo exclusivo do gerente: remédios (estoque próprio) */}
+        <Route
+          path="/remedios"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/remedios/estoque"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <Produtos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/remedios/vendas"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <Vendas />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/remedios/vendas/nova"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <NovaVenda />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/remedios/fiados"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <Fiados />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/remedios/relatorios"
+          element={
+            <ProtectedRoute perfil="gerente">
+              <Relatorios />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="*" element={<NaoEncontrada />} />
       </Route>
     </Routes>

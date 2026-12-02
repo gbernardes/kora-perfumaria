@@ -144,8 +144,12 @@ export function Relatorios() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo="Relatórios"
-        descricao="Exporte dados em CSV e consulte os relatórios de fiados e estoque."
+        titulo={tipo === 'remedio' ? 'Relatórios de remédios' : 'Relatórios'}
+        descricao={
+          tipo === 'remedio'
+            ? 'Exporte os dados do estoque, vendas e fiados de remédios.'
+            : 'Exporte dados em CSV e consulte os relatórios de fiados e estoque.'
+        }
         icone={FileSpreadsheet}
         acoes={
           <div className="flex items-center gap-2">

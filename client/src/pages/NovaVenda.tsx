@@ -261,7 +261,7 @@ export function NovaVenda() {
           <div className="flex items-center gap-2">
             <TipoToggle />
             <Link
-              to={tipo === 'remedio' ? '/vendas?tipo=remedio' : '/vendas'}
+              to={tipo === 'remedio' ? '/remedios/vendas' : '/vendas'}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-xs text-muted-foreground hover:text-foreground"
             >
               Ver histórico

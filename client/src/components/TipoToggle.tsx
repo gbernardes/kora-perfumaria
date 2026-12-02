@@ -1,27 +1,68 @@
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Pill, Sparkles } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { cn } from '../lib/utils'
 
 export type TipoProduto = 'perfume' | 'remedio'
 
-/** Módulo ativo. Vendedores sempre enxergam somente perfumes. */
+/** Rotas equivalentes entre os dois módulos. */
+const paraRemedio: Array<[string, string]> = [
+  ['/vendas/nova', '/remedios/vendas/nova'],
+  ['/produtos', '/remedios/estoque'],
+  ['/relatorios', '/remedios/relatorios'],
+  ['/fiados', '/remedios/fiados'],
+  ['/vendas', '/remedios/vendas'],
+  ['/dashboard', '/remedios'],
+]
+
+const paraPerfume: Array<[string, string]> = [
+  ['/remedios/vendas/nova', '/vendas/nova'],
+  ['/remedios/estoque', '/produtos'],
+  ['/remedios/relatorios', '/relatorios'],
+  ['/remedios/fiados', '/fiados'],
+  ['/remedios/vendas', '/vendas'],
+  ['/remedios', '/dashboard'],
+]
+
+function combina(pathname: string, base: string) {
+  return pathname === base || pathname.startsWith(`${base}/`)
+}
+
+/**
+ * Módulo ativo. A rota /remedios/* sempre é remédio; nas demais telas vale
+ * o parâmetro ?tipo=remedio. Vendedores nunca enxergam remédios.
+ */
 export function useTipo(): TipoProduto {
   const { usuario } = useAuth()
   const [params] = useSearchParams()
-  return usuario?.perfil === 'gerente' && params.get('tipo') === 'remedio'
-    ? 'remedio'
-    : 'perfume'
+  const { pathname } = useLocation()
+
+  if (usuario?.perfil !== 'gerente') return 'perfume'
+  if (combina(pathname, '/remedios')) return 'remedio'
+  return params.get('tipo') === 'remedio' ? 'remedio' : 'perfume'
 }
 
 /** Alternador visível somente para o gerente. */
 export function TipoToggle() {
   const { usuario } = useAuth()
   const [params, setParams] = useSearchParams()
+  const { pathname } = useLocation()
+  const navegar = useNavigate()
   const tipo = useTipo()
+
   if (usuario?.perfil !== 'gerente') return null
 
   const trocar = (novo: TipoProduto) => {
+    if (novo === tipo) return
+
+    const mapa = novo === 'remedio' ? paraRemedio : paraPerfume
+    const destino = mapa.find(([base]) => combina(pathname, base))?.[1]
+
+    if (destino) {
+      navegar(destino)
+      return
+    }
+
     const proximos = new URLSearchParams(params)
     if (novo === 'perfume') proximos.delete('tipo')
     else proximos.set('tipo', 'remedio')

@@ -143,11 +143,19 @@ export function Vendas() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        titulo={gerente ? 'Vendas' : 'Minhas vendas'}
+        titulo={
+          tipo === 'remedio'
+            ? 'Vendas de remédios'
+            : gerente
+              ? 'Vendas'
+              : 'Minhas vendas'
+        }
         descricao={
-          gerente
-            ? 'Acompanhe todas as vendas da perfumaria, com lucro e status dos fiados.'
-            : 'Seu histórico de vendas, totais do dia e valores a receber.'
+          tipo === 'remedio'
+            ? 'Estoque separado de remédios: vendas, lucro, fiados e reposição.'
+            : gerente
+              ? 'Acompanhe todas as vendas da perfumaria, com lucro e status dos fiados.'
+              : 'Seu histórico de vendas, totais do dia e valores a receber.'
         }
         icone={ShoppingBag}
         acoes={
@@ -158,7 +166,7 @@ export function Vendas() {
               {baixando ? 'Exportando...' : 'Exportar CSV'}
             </Button>
             <Link
-              to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
+              to={tipo === 'remedio' ? '/remedios/vendas/nova' : '/vendas/nova'}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
             >
               <PlusCircle className="h-4 w-4" />
@@ -317,7 +325,7 @@ export function Vendas() {
             icone={Receipt}
             acao={
               <Link
-                to={tipo === 'remedio' ? '/vendas/nova?tipo=remedio' : '/vendas/nova'}
+                to={tipo === 'remedio' ? '/remedios/vendas/nova' : '/vendas/nova'}
                 className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
               >
                 <PlusCircle className="h-4 w-4" /> Registrar venda
